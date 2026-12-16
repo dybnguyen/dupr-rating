@@ -1,0 +1,12 @@
+pages:
+  stage: deploy
+  tags:
+    - dupr-pages
+  script:
+    - mkdir -p public
+    - cp index.html dupr-data.json hanh.html hanh-data.json manh.html manh-data.json ed.html ed-data.json public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
