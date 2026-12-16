@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenan Carr — DUPR Rating History</title>
+<style>
+  :root{
+    --court:#124d34; --court-dark:#0b3523; --line:#ffffff;
+    --ball:#d7e94a; --ink:#10231a; --muted:#5a6f63;
+    --card:#ffffff; --bg:#eef5f0; --up:#1a7f4b; --down:#b3261e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:18px;line-height:1.45}
+  header{background:linear-gradient(160deg,var(--court),var(--court-dark));color:#fff;
+         padding:28px 20px 22px;text-align:center;border-bottom:6px solid var(--ball)}
+  header h1{margin:0;font-size:1.7rem;letter-spacing:.02em}
+  header p{margin:6px 0 0;color:#cfe6d8;font-size:1rem}
+  main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
+  .card{background:var(--card);border-radius:14px;padding:16px;text-align:center;
+        box-shadow:0 2px 8px rgba(11,53,35,.10)}
+  .card .label{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .card .value{font-size:2.4rem;font-weight:800;color:var(--court);line-height:1.15}
+  .card .sub{font-size:.95rem;color:var(--muted)}
+  .up{color:var(--up);font-weight:700}.down{color:var(--down);font-weight:700}
+  section{background:var(--card);border-radius:14px;padding:18px;margin:16px 0;
+          box-shadow:0 2px 8px rgba(11,53,35,.10)}
+  section h2{margin:0 0 12px;font-size:1.25rem;color:var(--court)}
+  #chart{width:100%;height:auto;display:block}
+  .empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:1.05rem}
+  table{width:100%;border-collapse:collapse;font-size:1rem}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #e2ece5}
+  th{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .src{font-size:.78rem;color:var(--muted)}
+  form .row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+  label{flex:1 1 160px;font-size:.95rem;color:var(--muted)}
+  input{width:100%;font-size:1.1rem;padding:10px;border:1.5px solid #c8d8ce;border-radius:10px;margin-top:4px}
+  input:focus{outline:2px solid var(--court);border-color:var(--court)}
+  button{font-size:1.05rem;font-weight:700;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+  .primary{background:var(--court);color:#fff}
+  .primary:hover{background:var(--court-dark)}
+  .ghost{background:#e4efe8;color:var(--court)}
+  textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+           font-size:.95rem;padding:12px;border:1.5px solid #c8d8ce;border-radius:10px;background:#f7faf8}
+  .note{font-size:.95rem;color:var(--muted)}
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 16px 32px}
+  a{color:var(--court);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏓 <span id="playerName">Kenan Carr</span> — DUPR History</h1>
+  <p>Rating history over time · doubles &amp; singles</p>
+</header>
+
+<main>
+  <div class="cards">
+    <div class="card"><div class="label">Current rating</div>
+      <div class="value" id="statCurrent">—</div><div class="sub" id="statCurrentSub">no entries yet</div></div>
+    <div class="card"><div class="label">Change since first</div>
+      <div class="value" id="statChange">—</div><div class="sub" id="statChangeSub">&nbsp;</div></div>
+    <div class="card"><div class="label">Best rating</div>
+      <div class="value" id="statBest">—</div><div class="sub" id="statBestSub">&nbsp;</div></div>
+    <div class="card"><div class="label">Entries</div>
+      <div class="value" id="statCount">0</div><div class="sub">recorded ratings</div></div>
+  </div>
+
+  <section>
+    <h2>Rating over time</h2>
+    <div id="chartWrap"><div class="empty">No entries yet — add your first rating below.</div></div>
+  </section>
+
+  <section>
+    <h2>History</h2>
+    <div id="tableWrap"><div class="empty">Nothing recorded yet.</div></div>
+  </section>
+
+  <section>
+    <h2>Add a rating</h2>
+    <p class="note">This page is hosted on static hosting, so it can't save to the
+      server by itself. Two ways to add an entry:</p>
+    <p class="note"><strong>1. On this device:</strong> fill the form and tap
+      <em>Save on this device</em> — it's kept in this browser (localStorage) and shown
+      above right away. Use <em>Export JSON</em> to get a copy you can commit.</p>
+    <p class="note"><strong>2. Permanently:</strong> tap <em>Make JSON snippet</em>, copy it,
+      and paste it into <code>kenan-data.json</code> in the GitHub repo
+      (or just tell Ember your new rating and it will be added for you).</p>
+    <form id="addForm">
+      <div class="row">
+        <label>Date<input type="date" id="fDate" required></label>
+        <label>Doubles rating<input type="number" id="fDoubles" step="0.001" min="2" max="8" placeholder="e.g. 3.750"></label>
+        <label>Singles rating (optional)<input type="number" id="fSingles" step="0.001" min="2" max="8" placeholder="e.g. 3.500"></label>
+      </div>
+      <div class="row">
+        <label style="flex-basis:100%">Event / note<input type="text" id="fNote" placeholder="e.g. ACE club ladder, North Brunswick"></label>
+      </div>
+      <div class="btnrow">
+        <button type="submit" class="primary">Save on this device</button>
+        <button type="button" class="ghost" id="btnSnippet">Make JSON snippet</button>
+        <button type="button" class="ghost" id="btnExport">Export JSON</button>
+        <button type="button" class="ghost" id="btnClearLocal">Clear device entries</button>
+      </div>
+    </form>
+    <div id="snippetWrap" style="display:none;margin-top:14px">
+      <textarea id="snippet" rows="4" readonly></textarea>
+      <div class="btnrow"><button type="button" class="primary" id="btnCopy">Copy snippet</button>
+      <span class="note" id="copyMsg"></span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <nav class="players">Players: <a href="index.html">Dy</a> | <a href="hanh.html">Hanh</a> | <a href="manh.html">Manh</a> | <a href="ed.html">Ed</a> | <a href="teresa.html">Teresa</a> | <a href="kenan.html">Kenan</a></nav> · Data file: <code>kenan-data.json</code>
+</footer>
+
+<script>
+"use strict";
+var LS_KEY = "kenan-dupr-local-entries-v1";
+var fileEntries = [], localEntries = [];
+
+function fmt(n){ return (n===null||n===undefined||isNaN(n)) ? "—" : Number(n).toFixed(3); }
+function fmtSigned(n){
+  if(n===null||n===undefined||isNaN(n)) return "—";
+  return (n>0?"+":"") + Number(n).toFixed(3);
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function primary(e){ /* doubles preferred, else singles, else rating */
+  if(e.doubles!=null) return Number(e.doubles);
+  if(e.rating!=null)  return Number(e.rating);
+  if(e.singles!=null) return Number(e.singles);
+  return NaN;
+}
+function loadLocal(){
+  try{ localEntries = JSON.parse(localStorage.getItem(LS_KEY)||"[]"); }
+  catch(e){ localEntries = []; }
+  if(!Array.isArray(localEntries)) localEntries = [];
+}
+function saveLocal(){ localStorage.setItem(LS_KEY, JSON.stringify(localEntries)); }
+
+function allEntries(){
+  var merged = fileEntries.map(function(e){var c=Object.assign({},e);c._src="file";return c;})
+    .concat(localEntries.map(function(e){var c=Object.assign({},e);c._src="device";return c;}));
+  merged.sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+  return merged;
+}
+
+function render(){
+  var entries = allEntries();
+  var rated = entries.filter(function(e){ return !isNaN(primary(e)); });
+
+  document.getElementById("statCount").textContent = entries.length;
+  if(rated.length){
+    var first = rated[0], last = rated[rated.length-1];
+    var best = rated.reduce(function(m,e){ return primary(e)>primary(m)?e:m; }, rated[0]);
+    var change = primary(last) - primary(first);
+    document.getElementById("statCurrent").textContent = fmt(primary(last));
+    document.getElementById("statCurrentSub").textContent =
+      (last.doubles!=null?"doubles":"singles") + " · " + last.date;
+    var chEl = document.getElementById("statChange");
+    chEl.textContent = fmtSigned(change);
+    chEl.className = "value " + (change>0?"up":change<0?"down":"");
+    document.getElementById("statChangeSub").textContent = "since " + first.date;
+    document.getElementById("statBest").textContent = fmt(primary(best));
+    document.getElementById("statBestSub").textContent = "on " + best.date;
+  }
+  renderChart(rated);
+  renderTable(entries);
+}
+
+function renderChart(rated){
+  var wrap = document.getElementById("chartWrap");
+  if(!rated.length){
+    wrap.innerHTML = '<div class="empty">No entries yet — add your first rating below.</div>';
+    return;
+  }
+  var W=820,H=320,padL=56,padR=18,padT=18,padB=42;
+  var xs = rated.map(function(e){ return new Date(e.date+"T12:00:00").getTime(); });
+  var ys = rated.map(primary);
+  var xMin=Math.min.apply(null,xs), xMax=Math.max.apply(null,xs);
+  if(xMin===xMax){ xMin-=86400000*7; xMax+=86400000*7; }
+  var yMin=Math.min.apply(null,ys), yMax=Math.max.apply(null,ys);
+  var yPad=Math.max(0.1,(yMax-yMin)*0.2); yMin-=yPad; yMax+=yPad;
+  function X(t){ return padL + (t-xMin)/(xMax-xMin)*(W-padL-padR); }
+  function Y(v){ return padT + (yMax-v)/(yMax-yMin)*(H-padT-padB); }
+
+  var s = '<svg id="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="DUPR rating line chart">';
+  /* gridlines: 4 horizontal */
+  for(var i=0;i<=4;i++){
+    var v = yMin + (yMax-yMin)*i/4, y = Y(v);
+    s += '<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#e2ece5"/>';
+    s += '<text x="'+(padL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="13" fill="#5a6f63">'
+       + v.toFixed(2) + '</text>';
+  }
+  /* x labels: first, middle, last */
+  var idx = rated.length===1 ? [0] :
+    [0, Math.floor((rated.length-1)/2), rated.length-1]
+      .filter(function(v,i,a){ return a.indexOf(v)===i; });
+  idx.forEach(function(i){
+    s += '<text x="'+X(xs[i])+'" y="'+(H-14)+'" text-anchor="middle" font-size="13" fill="#5a6f63">'
+       + esc(rated[i].date) + '</text>';
+  });
+  if(rated.length>1){
+    var pts = rated.map(function(e,i){ return X(xs[i]).toFixed(1)+","+Y(ys[i]).toFixed(1); }).join(" ");
+    s += '<polyline points="'+pts+'" fill="none" stroke="#124d34" stroke-width="3" '
+       + 'stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  rated.forEach(function(e,i){
+    s += '<circle cx="'+X(xs[i])+'" cy="'+Y(ys[i])+'" r="5.5" fill="#d7e94a" '
+       + 'stroke="#124d34" stroke-width="2.5"><title>'+esc(e.date)+': '+fmt(ys[i])+'</title></circle>';
+  });
+  s += '</svg>';
+  wrap.innerHTML = s;
+}
+
+function renderTable(entries){
+  var wrap = document.getElementById("tableWrap");
+  if(!entries.length){
+    wrap.innerHTML = '<div class="empty">Nothing recorded yet.</div>';
+    return;
+  }
+  var prev = null, rows = "";
+  /* newest first for display, change computed in date order */
+  var withChange = entries.map(function(e){
+    var v = primary(e), ch = (prev===null||isNaN(v)) ? null : v-prev;
+    if(!isNaN(v)) prev = v;
+    return {e:e, change:ch};
+  });
+  withChange.slice().reverse().forEach(function(r){
+    var e=r.e;
+    var ch = r.change===null ? "—" :
+      '<span class="'+(r.change>0?"up":r.change<0?"down":"")+'">'+fmtSigned(r.change)+'</span>';
+    rows += "<tr><td>"+esc(e.date)+"</td>"
+      + '<td class="num">'+fmt(e.doubles!=null?e.doubles:e.rating)+"</td>"
+      + '<td class="num">'+fmt(e.singles)+"</td>"
+      + '<td class="num">'+ch+"</td>"
+      + "<td>"+esc(e.note||"")
+      + (e._src==="device" ? ' <span class="src">(this device)</span>' : "")
+      + "</td></tr>";
+  });
+  wrap.innerHTML = "<table><thead><tr><th>Date</th><th class='num'>Doubles</th>"
+    + "<th class='num'>Singles</th><th class='num'>Change</th><th>Event / note</th></tr></thead>"
+    + "<tbody>"+rows+"</tbody></table>";
+}
+
+function formEntry(){
+  var date = document.getElementById("fDate").value;
+  var d = document.getElementById("fDoubles").value;
+  var sg = document.getElementById("fSingles").value;
+  var note = document.getElementById("fNote").value.trim();
+  if(!date){ alert("Please pick a date."); return null; }
+  if(d==="" && sg===""){ alert("Enter at least a doubles or singles rating."); return null; }
+  var e = {date:date};
+  if(d!=="")  e.doubles = Number(d);
+  if(sg!=="") e.singles = Number(sg);
+  if(note) e.note = note;
+  return e;
+}
+
+document.getElementById("addForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var e = formEntry(); if(!e) return;
+  localEntries.push(e); saveLocal(); render();
+  document.getElementById("fNote").value = "";
+});
+
+document.getElementById("btnSnippet").addEventListener("click", function(){
+  var e = formEntry(); if(!e) return;
+  document.getElementById("snippet").value = JSON.stringify(e) + ",";
+  document.getElementById("snippetWrap").style.display = "block";
+  document.getElementById("copyMsg").textContent = "";
+});
+
+document.getElementById("btnCopy").addEventListener("click", function(){
+  var ta = document.getElementById("snippet");
+  ta.select();
+  function done(){ document.getElementById("copyMsg").textContent = "Copied ✓"; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done, function(){ document.execCommand("copy"); done(); });
+  } else { document.execCommand("copy"); done(); }
+});
+
+document.getElementById("btnExport").addEventListener("click", function(){
+  var data = {player:document.getElementById("playerName").textContent,
+              entries:allEntries().map(function(e){
+                var c=Object.assign({},e); delete c._src; return c; })};
+  document.getElementById("snippet").value = JSON.stringify(data, null, 2);
+  document.getElementById("snippetWrap").style.display = "block";
+  document.getElementById("copyMsg").textContent =
+    "Full kenan-data.json contents — replace the file with this to make device entries permanent.";
+});
+
+document.getElementById("btnClearLocal").addEventListener("click", function(){
+  if(!localEntries.length){ alert("No device entries to clear."); return; }
+  if(confirm("Remove " + localEntries.length + " entr" +
+             (localEntries.length===1?"y":"ies") + " saved on this device?")){
+    localEntries = []; saveLocal(); render();
+  }
+});
+
+/* init */
+document.getElementById("fDate").value = new Date().toISOString().slice(0,10);
+loadLocal();
+fetch("kenan-data.json", {cache:"no-cache"})
+  .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(data){
+    if(data && data.player) document.getElementById("playerName").textContent = data.player;
+    fileEntries = (data && Array.isArray(data.entries)) ? data.entries : [];
+    render();
+  })
+  .catch(function(){ fileEntries = []; render(); });
+render();
+</script>
+</body>
+</html>
