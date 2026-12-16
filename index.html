@@ -59,11 +59,11 @@
 
 <main>
   <div class="cards">
-    <div class="card"><div class="label">Current rating</div>
+    <div class="card"><div class="label">Current doubles</div>
       <div class="value" id="statCurrent">—</div><div class="sub" id="statCurrentSub">no entries yet</div></div>
-    <div class="card"><div class="label">Change since first</div>
+    <div class="card"><div class="label">Doubles change</div>
       <div class="value" id="statChange">—</div><div class="sub" id="statChangeSub">&nbsp;</div></div>
-    <div class="card"><div class="label">Best rating</div>
+    <div class="card"><div class="label">Best doubles</div>
       <div class="value" id="statBest">—</div><div class="sub" id="statBestSub">&nbsp;</div></div>
     <div class="card"><div class="label">Entries</div>
       <div class="value" id="statCount">0</div><div class="sub">recorded ratings</div></div>
@@ -87,7 +87,7 @@
       <em>Save on this device</em> — it's kept in this browser (localStorage) and shown
       above right away. Use <em>Export JSON</em> to get a copy you can commit.</p>
     <p class="note"><strong>2. Permanently:</strong> tap <em>Make JSON snippet</em>, copy it,
-      and paste it into <code>dupr-data.json</code> in the GitHub repo
+      and paste it into <code>dupr-data.json</code> in the repo
       (or just tell Ember your new rating and it will be added for you).</p>
     <form id="addForm">
       <div class="row">
@@ -114,7 +114,7 @@
 </main>
 
 <footer>
-  <nav class="players">Players: <a href="index.html">Dy</a> | <a href="hanh.html">Hanh</a> | <a href="manh.html">Manh</a> | <a href="ed.html">Ed</a> | <a href="teresa.html">Teresa</a> | <a href="kenan.html">Kenan</a> | <a href="william.html">William</a> | <a href="vicky.html">Vicky</a></nav> · Data file: <code>dupr-data.json</code>
+  <nav class="players">Players: <a href="index.html">Dy</a> | <a href="hanh.html">Hanh</a> | <a href="manh.html">Manh</a> | <a href="ed.html">Ed</a> | <a href="teresa.html">Teresa</a> | <a href="kenan.html">Keenan</a> | <a href="william.html">William</a> | <a href="vicky.html">Vicky</a> | <a href="andrew.html">Andrew</a></nav> · Data file: <code>dupr-data.json</code>
 </footer>
 
 <script>
@@ -152,72 +152,68 @@ function allEntries(){
   return merged;
 }
 
+function series(entries, key){
+  return entries.filter(function(e){
+    var v = key==="doubles" ? (e.doubles!=null?e.doubles:e.rating) : e.singles;
+    return v!=null && !isNaN(Number(v));
+  }).map(function(e){
+    var v = key==="doubles" ? (e.doubles!=null?e.doubles:e.rating) : e.singles;
+    return {date:e.date, value:Number(v)};
+  });
+}
 function render(){
   var entries = allEntries();
-  var rated = entries.filter(function(e){ return !isNaN(primary(e)); });
-
+  var doubles = series(entries,"doubles"), singles = series(entries,"singles");
   document.getElementById("statCount").textContent = entries.length;
-  if(rated.length){
-    var first = rated[0], last = rated[rated.length-1];
-    var best = rated.reduce(function(m,e){ return primary(e)>primary(m)?e:m; }, rated[0]);
-    var change = primary(last) - primary(first);
-    document.getElementById("statCurrent").textContent = fmt(primary(last));
-    document.getElementById("statCurrentSub").textContent =
-      (last.doubles!=null?"doubles":"singles") + " · " + last.date;
-    var chEl = document.getElementById("statChange");
-    chEl.textContent = fmtSigned(change);
-    chEl.className = "value " + (change>0?"up":change<0?"down":"");
-    document.getElementById("statChangeSub").textContent = "since " + first.date;
-    document.getElementById("statBest").textContent = fmt(primary(best));
-    document.getElementById("statBestSub").textContent = "on " + best.date;
+  if(doubles.length){
+    var first=doubles[0], last=doubles[doubles.length-1];
+    var best=doubles.reduce(function(m,e){return e.value>m.value?e:m;},doubles[0]);
+    var change=last.value-first.value;
+    document.getElementById("statCurrent").textContent=fmt(last.value);
+    document.getElementById("statCurrentSub").textContent="doubles · "+last.date+
+      (singles.length?" · singles "+fmt(singles[singles.length-1].value):"");
+    var chEl=document.getElementById("statChange");
+    chEl.textContent=fmtSigned(change);
+    chEl.className="value "+(change>0?"up":change<0?"down":"");
+    document.getElementById("statChangeSub").textContent="since "+first.date;
+    document.getElementById("statBest").textContent=fmt(best.value);
+    document.getElementById("statBestSub").textContent="doubles on "+best.date;
   }
-  renderChart(rated);
+  renderChart(doubles,singles);
   renderTable(entries);
 }
 
-function renderChart(rated){
-  var wrap = document.getElementById("chartWrap");
-  if(!rated.length){
-    wrap.innerHTML = '<div class="empty">No entries yet — add your first rating below.</div>';
-    return;
+function renderChart(doubles,singles){
+  var wrap=document.getElementById("chartWrap");
+  var all=doubles.concat(singles);
+  if(!all.length){wrap.innerHTML='<div class="empty">No entries yet — add your first rating below.</div>';return;}
+  var W=820,H=320,padL=56,padR=18,padT=34,padB=42;
+  var xs=all.map(function(e){return new Date(e.date+"T12:00:00").getTime();});
+  var ys=all.map(function(e){return e.value;});
+  var xMin=Math.min.apply(null,xs),xMax=Math.max.apply(null,xs);
+  if(xMin===xMax){xMin-=86400000*7;xMax+=86400000*7;}
+  var yMin=Math.min.apply(null,ys),yMax=Math.max.apply(null,ys);
+  var yPad=Math.max(0.1,(yMax-yMin)*0.2);yMin-=yPad;yMax+=yPad;
+  function X(t){return padL+(t-xMin)/(xMax-xMin)*(W-padL-padR);}
+  function Y(v){return padT+(yMax-v)/(yMax-yMin)*(H-padT-padB);}
+  var s='<svg id="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="DUPR doubles and singles rating line chart">';
+  s+='<circle cx="'+padL+'" cy="14" r="6" fill="#d7e94a" stroke="#124d34" stroke-width="2.5"/><text x="'+(padL+14)+'" y="19" font-size="14" fill="#10231a">Doubles</text>';
+  if(singles.length)s+='<circle cx="'+(padL+110)+'" cy="14" r="6" fill="#ffffff" stroke="#b26a00" stroke-width="2.5"/><text x="'+(padL+124)+'" y="19" font-size="14" fill="#10231a">Singles</text>';
+  for(var i=0;i<=4;i++){var v=yMin+(yMax-yMin)*i/4,y=Y(v);
+    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#e2ece5"/>';
+    s+='<text x="'+(padL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="13" fill="#5a6f63">'+v.toFixed(2)+'</text>';}
+  var dates=all.map(function(e){return e.date;}).filter(function(v,i,a){return a.indexOf(v)===i;}).sort();
+  var idx=dates.length===1?[0]:[0,Math.floor((dates.length-1)/2),dates.length-1].filter(function(v,i,a){return a.indexOf(v)===i;});
+  idx.forEach(function(i){var t=new Date(dates[i]+"T12:00:00").getTime();
+    s+='<text x="'+X(t)+'" y="'+(H-14)+'" text-anchor="middle" font-size="13" fill="#5a6f63">'+esc(dates[i])+'</text>';});
+  function draw(data,color,fill,label){
+    if(data.length>1){var pts=data.map(function(e){return X(new Date(e.date+"T12:00:00").getTime()).toFixed(1)+","+Y(e.value).toFixed(1);}).join(" ");
+      s+='<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';}
+    data.forEach(function(e){s+='<circle cx="'+X(new Date(e.date+"T12:00:00").getTime())+'" cy="'+Y(e.value)+'" r="5.5" fill="'+fill+'" stroke="'+color+'" stroke-width="2.5"><title>'+esc(e.date)+' '+label+': '+fmt(e.value)+'</title></circle>';});
   }
-  var W=820,H=320,padL=56,padR=18,padT=18,padB=42;
-  var xs = rated.map(function(e){ return new Date(e.date+"T12:00:00").getTime(); });
-  var ys = rated.map(primary);
-  var xMin=Math.min.apply(null,xs), xMax=Math.max.apply(null,xs);
-  if(xMin===xMax){ xMin-=86400000*7; xMax+=86400000*7; }
-  var yMin=Math.min.apply(null,ys), yMax=Math.max.apply(null,ys);
-  var yPad=Math.max(0.1,(yMax-yMin)*0.2); yMin-=yPad; yMax+=yPad;
-  function X(t){ return padL + (t-xMin)/(xMax-xMin)*(W-padL-padR); }
-  function Y(v){ return padT + (yMax-v)/(yMax-yMin)*(H-padT-padB); }
-
-  var s = '<svg id="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="DUPR rating line chart">';
-  /* gridlines: 4 horizontal */
-  for(var i=0;i<=4;i++){
-    var v = yMin + (yMax-yMin)*i/4, y = Y(v);
-    s += '<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#e2ece5"/>';
-    s += '<text x="'+(padL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="13" fill="#5a6f63">'
-       + v.toFixed(2) + '</text>';
-  }
-  /* x labels: first, middle, last */
-  var idx = rated.length===1 ? [0] :
-    [0, Math.floor((rated.length-1)/2), rated.length-1]
-      .filter(function(v,i,a){ return a.indexOf(v)===i; });
-  idx.forEach(function(i){
-    s += '<text x="'+X(xs[i])+'" y="'+(H-14)+'" text-anchor="middle" font-size="13" fill="#5a6f63">'
-       + esc(rated[i].date) + '</text>';
-  });
-  if(rated.length>1){
-    var pts = rated.map(function(e,i){ return X(xs[i]).toFixed(1)+","+Y(ys[i]).toFixed(1); }).join(" ");
-    s += '<polyline points="'+pts+'" fill="none" stroke="#124d34" stroke-width="3" '
-       + 'stroke-linejoin="round" stroke-linecap="round"/>';
-  }
-  rated.forEach(function(e,i){
-    s += '<circle cx="'+X(xs[i])+'" cy="'+Y(ys[i])+'" r="5.5" fill="#d7e94a" '
-       + 'stroke="#124d34" stroke-width="2.5"><title>'+esc(e.date)+': '+fmt(ys[i])+'</title></circle>';
-  });
-  s += '</svg>';
-  wrap.innerHTML = s;
+  draw(doubles,"#124d34","#d7e94a","doubles");
+  draw(singles,"#b26a00","#ffffff","singles");
+  s+='</svg>';wrap.innerHTML=s;
 }
 
 function renderTable(entries){
@@ -229,7 +225,7 @@ function renderTable(entries){
   var prev = null, rows = "";
   /* newest first for display, change computed in date order */
   var withChange = entries.map(function(e){
-    var v = primary(e), ch = (prev===null||isNaN(v)) ? null : v-prev;
+    var v = e.doubles!=null?Number(e.doubles):(e.rating!=null?Number(e.rating):NaN), ch = (prev===null||isNaN(v)) ? null : v-prev;
     if(!isNaN(v)) prev = v;
     return {e:e, change:ch};
   });
@@ -246,7 +242,7 @@ function renderTable(entries){
       + "</td></tr>";
   });
   wrap.innerHTML = "<table><thead><tr><th>Date</th><th class='num'>Doubles</th>"
-    + "<th class='num'>Singles</th><th class='num'>Change</th><th>Event / note</th></tr></thead>"
+    + "<th class='num'>Singles</th><th class='num'>Doubles change</th><th>Event / note</th></tr></thead>"
     + "<tbody>"+rows+"</tbody></table>";
 }
 

@@ -4,7 +4,7 @@ pages:
     - dupr-pages
   script:
     - mkdir -p public
-    - cp index.html dupr-data.json hanh.html hanh-data.json manh.html manh-data.json ed.html ed-data.json teresa.html teresa-data.json kenan.html kenan-data.json william.html william-data.json vicky.html vicky-data.json public/
+    - cp index.html dupr-data.json hanh.html hanh-data.json manh.html manh-data.json ed.html ed-data.json teresa.html teresa-data.json kenan.html kenan-data.json william.html william-data.json vicky.html vicky-data.json andrew.html andrew-data.json public/
   artifacts:
     paths:
       - public

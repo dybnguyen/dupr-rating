@@ -10,6 +10,13 @@ Live examples:
 - Dy Nguyen: https://dybnguyen.github.io/dupr-rating/
   (also on GitLab: https://dupr-rating-3a8655.gitlab.io/)
 - Hanh Nguyen: https://dybnguyen.github.io/dupr-rating/hanh.html
+- Manh Le: https://dybnguyen.github.io/dupr-rating/manh.html
+- Ed Carr: https://dybnguyen.github.io/dupr-rating/ed.html
+- Teresa Carr: https://dybnguyen.github.io/dupr-rating/teresa.html
+- Keenan Carr: https://dybnguyen.github.io/dupr-rating/kenan.html
+- William Hamilton: https://dybnguyen.github.io/dupr-rating/william.html
+- Victoria Collier: https://dybnguyen.github.io/dupr-rating/vicky.html
+- Andrew Nguyen: https://dybnguyen.github.io/dupr-rating/andrew.html
 
 ## Get your own page (GitHub, ~2 minutes, $0)
 
